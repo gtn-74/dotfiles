@@ -1,31 +1,52 @@
-#!/usr/bin/env bash
-# Claude Code ステータスライン: コンテキスト残量を HP ゲージ風に表示する。
-# stdin に来る JSON から残量% を取り、██░░ バー + 色 (緑→黄→赤) で描画する。
+#!/bin/bash
+# Claude Code ステータスライン: p10k の dir/vcs 相当 + モデル名 + コンテキスト使用率バー。
+# https://code.claude.com/docs/ja/statusline.md
 # home-manager が ~/.claude/statusline.sh に配置し、settings.json の statusLine から呼ぶ。
+
+# stdin 全体を変数に読み込む
 input=$(cat)
 
-model=$(printf '%s' "$input" | jq -r '.model.display_name // "?"')
-# 残量%（早期セッションは null → 100 扱い）。切り捨てて整数化
-rem=$(printf '%s' "$input" | jq -r '(.context_window.remaining_percentage // 100) | floor')
+# jq でフィールドを抽出します。"// 0" は null のフォールバックを提供します
+MODEL=$(echo "$input" | jq -r '.model.display_name')
+PCT=$(echo "$input" | jq -r '.context_window.used_percentage // 0' | cut -d. -f1)
 
-# バーの目盛り（20 セグメント）
-segments=20
-filled=$(( rem * segments / 100 ))
-(( filled < 0 )) && filled=0
-(( filled > segments )) && filled=segments
-empty=$(( segments - filled ))
+# プログレスバーを構築します：printf -v はスペースを作成し、
+# ${var// /▓} は各スペースをブロック文字に置き換えます
+BAR_WIDTH=10
+FILLED=$((PCT * BAR_WIDTH / 100))
+EMPTY=$((BAR_WIDTH - FILLED))
+BAR=""
+[ "$FILLED" -gt 0 ] && printf -v FILL "%${FILLED}s" && BAR="${FILL// /▓}"
+[ "$EMPTY" -gt 0 ] && printf -v PAD "%${EMPTY}s" && BAR="${BAR}${PAD// /░}"
 
-# 残量に応じた色: >50 緑 / >20 黄 / それ以下 赤
-if   (( rem > 50 )); then color=$'\033[32m'
-elif (( rem > 20 )); then color=$'\033[33m'
-else                     color=$'\033[31m'
+# --- p10k プロンプト由来の部分: dir + vcs（git ブランチ） ---
+CWD=$(echo "$input" | jq -r '.workspace.current_dir // .cwd // empty')
+[ -z "$CWD" ] && CWD=$PWD
+DIR="${CWD/#$HOME/\~}"
+# 長いパスは末尾 2 要素だけ表示（p10k の dir 短縮に相当）
+DIR=$(echo "$DIR" | awk -F/ '{ if (NF>3) print "…/" $(NF-1) "/" $NF; else print $0 }')
+
+BRANCH=""
+if git -C "$CWD" --no-optional-locks rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  BRANCH=$(git -C "$CWD" --no-optional-locks symbolic-ref --short HEAD 2>/dev/null \
+    || git -C "$CWD" --no-optional-locks rev-parse --short HEAD 2>/dev/null)
+  if [ -n "$(git -C "$CWD" --no-optional-locks status --porcelain 2>/dev/null | head -n1)" ]; then
+    BRANCH="$BRANCH*"
+  fi
 fi
-reset=$'\033[0m'
-dim=$'\033[2m'
 
-bar=""
-for ((i=0; i<filled; i++)); do bar+="█"; done
-for ((i=0; i<empty;  i++)); do bar+="░"; done
+# 色: dir=青, branch=緑, model=シアン
+OUT=$(printf '\033[34m%s\033[0m' "$DIR")
+[ -n "$BRANCH" ] && OUT="$OUT $(printf '\033[32m %s\033[0m' "$BRANCH")"
+OUT="$OUT $(printf '\033[36m[%s]\033[0m' "$MODEL") $BAR $PCT%"
 
-printf '%s %sHP%s %s%s%s %s%3d%%%s' \
-  "$model" "$dim" "$reset" "$color" "$bar" "$reset" "$color" "$rem" "$reset"
+# --- プランの利用上限（Desktop の「現在のセッション」「今週」と同じ値） ---
+# rate_limits は Pro/Max の場合のみ、最初の API 応答後に届く。無ければ表示しない
+FIVE_H=$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage // empty | floor')
+SEVEN_D=$(echo "$input" | jq -r '.rate_limits.seven_day.used_percentage // empty | floor')
+LIMITS=""
+[ -n "$FIVE_H" ] && LIMITS="5h:${FIVE_H}%"
+[ -n "$SEVEN_D" ] && LIMITS="${LIMITS:+$LIMITS }7d:${SEVEN_D}%"
+[ -n "$LIMITS" ] && OUT="$OUT \033[2m|\033[0m $LIMITS"
+
+printf '%b\n' "$OUT"

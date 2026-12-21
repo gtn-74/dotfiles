@@ -40,7 +40,7 @@
 
   programs.home-manager.enable = true;
 
-  # Claude Code のコンテキスト残量を HP ゲージ風に出すステータスライン。
+  # Claude Code のステータスライン（p10k 風の dir + git ブランチ + 公式例のコンテキスト使用率バー）。
   # スクリプトは ~/.claude/statusline.sh に配置し、settings.json には
   # statusLine キーだけを冪等マージする（model/theme など Claude Code 自身が
   # /config で書き換えるキーは触らないため、settings.json 全体は nix 管理しない）。
