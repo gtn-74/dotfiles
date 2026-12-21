@@ -38,6 +38,7 @@
     casks = [
       "anki"
       "nikitabobko/tap/aerospace"
+      "alt-tab"
       "claude"
       "raycast"
       "discord"
@@ -59,7 +60,12 @@
       "Kindle"   = 302584613;
       "LINE"     = 539883307;
       "WhatsApp" = 310633997;
-      # Xcode は手動インストール推奨（20GB超・互換性ダイアログ回避）
+      # Xcode は onActivation.cleanup = "uninstall" の対象から外すために宣言が必須。
+      # 未宣言だと switch のたびに `mas uninstall 497799835` が走り、Xcode.app が
+      # root:wheel 所有である偶然にのみ守られる状態になる（実際にエラーが出ていた）。
+      # 新規マシンでは 20GB 超のダウンロードを避けるため、先に App Store から
+      # 手動で入れてから初回 switch すること（README 参照）。
+      "Xcode" = 497799835;
     };
   };
 
