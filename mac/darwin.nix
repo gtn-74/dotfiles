@@ -38,6 +38,7 @@
     casks = [
       "anki"
       "nikitabobko/tap/aerospace"
+      "alt-tab"
       "claude"
       "raycast"
       "discord"
