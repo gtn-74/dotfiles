@@ -72,6 +72,11 @@ let
 
 ### 5. nix-darwin を適用（初回のみ）
 
+> **先に Xcode を App Store から手動インストールしておく。**
+> `mac/darwin.nix` の `masApps` に Xcode を宣言しているため、未インストールのまま
+> switch すると 20GB 超のダウンロードが走る。宣言自体は
+> `homebrew.onActivation.cleanup = "uninstall"` による誤削除を防ぐために必須。
+
 ```bash
 cd ~/dotfiles && git add mac/
 sudo /nix/var/nix/profiles/default/bin/nix run \
