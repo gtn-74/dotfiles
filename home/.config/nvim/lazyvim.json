@@ -3,7 +3,8 @@
     "lazyvim.plugins.extras.dap.core",
     "lazyvim.plugins.extras.lang.go",
     "lazyvim.plugins.extras.lang.typescript",
-    "lazyvim.plugins.extras.lang.typescript.vtsls"
+    "lazyvim.plugins.extras.lang.typescript.vtsls",
+    "lazyvim.plugins.extras.lang.html"
   ],
   "install_version": 7,
   "news": {

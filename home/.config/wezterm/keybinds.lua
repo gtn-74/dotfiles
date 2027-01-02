@@ -49,18 +49,20 @@ return {
 			}),
 		},
 		-- コマンドパレット表示
-		{ key = "p", mods = "SUPER", action = act.ActivateCommandPalette },
+		{ key = "P", mods = "CTRL|SHIFT", action = act.ActivateCommandPalette },
 		-- Tab移動
 		{ key = "Tab", mods = "CTRL", action = act.ActivateTabRelative(1) },
 		{ key = "Tab", mods = "SHIFT|CTRL", action = act.ActivateTabRelative(-1) },
 		-- Tab入れ替え
 		{ key = "{", mods = "LEADER", action = act({ MoveTabRelative = -1 }) },
 		-- Window新規作成
-		{ key = "n", mods = "SUPER", action = act.SpawnWindow },
+		{ key = "N", mods = "CTRL|SHIFT", action = act.SpawnWindow },
 		-- Tab新規作成
-		{ key = "t", mods = "SUPER", action = act({ SpawnTab = "CurrentPaneDomain" }) },
+		{ key = "T", mods = "CTRL|SHIFT", action = act({ SpawnTab = "CurrentPaneDomain" }) },
+		{ key = "t", mods = "ALT", action = act({ SpawnTab = "CurrentPaneDomain" }) },
+		{ key = "t", mods = "LEADER", action = act({ SpawnTab = "CurrentPaneDomain" }) },
 		-- Tabを閉じる
-		{ key = "w", mods = "SUPER", action = act({ CloseCurrentTab = { confirm = true } }) },
+		{ key = "W", mods = "CTRL|SHIFT", action = act({ CloseCurrentTab = { confirm = true } }) },
 		{ key = "}", mods = "LEADER", action = act({ MoveTabRelative = 1 }) },
 
 		-- 画面フルスクリーン切り替え
@@ -70,9 +72,9 @@ return {
 		-- { key = 'X', mods = 'LEADER', action = act.ActivateKeyTable{ name = 'copy_mode', one_shot =false }, },
 		{ key = "[", mods = "LEADER", action = act.ActivateCopyMode },
 		-- コピー
-		{ key = "c", mods = "SUPER", action = act.CopyTo("Clipboard") },
+		{ key = "C", mods = "CTRL|SHIFT", action = act.CopyTo("Clipboard") },
 		-- 貼り付け
-		{ key = "v", mods = "SUPER", action = act.PasteFrom("Clipboard") },
+		{ key = "V", mods = "CTRL|SHIFT", action = act.PasteFrom("Clipboard") },
 
 		-- Pane作成 leader + r or d
 		{ key = "d", mods = "LEADER", action = act.SplitVertical({ domain = "CurrentPaneDomain" }) },
@@ -95,34 +97,32 @@ return {
 		-- フォントサイズのリセット
 		{ key = "0", mods = "CTRL", action = act.ResetFontSize },
 
-		-- タブ切替 Cmd + 数字
-		{ key = "1", mods = "SUPER", action = act.ActivateTab(0) },
-		{ key = "2", mods = "SUPER", action = act.ActivateTab(1) },
-		{ key = "3", mods = "SUPER", action = act.ActivateTab(2) },
-		{ key = "4", mods = "SUPER", action = act.ActivateTab(3) },
-		{ key = "5", mods = "SUPER", action = act.ActivateTab(4) },
-		{ key = "6", mods = "SUPER", action = act.ActivateTab(5) },
-		{ key = "7", mods = "SUPER", action = act.ActivateTab(6) },
-		{ key = "8", mods = "SUPER", action = act.ActivateTab(7) },
-		{ key = "9", mods = "SUPER", action = act.ActivateTab(-1) },
+		-- タブ切替 Alt + 数字
+		{ key = "1", mods = "ALT", action = act.ActivateTab(0) },
+		{ key = "2", mods = "ALT", action = act.ActivateTab(1) },
+		{ key = "3", mods = "ALT", action = act.ActivateTab(2) },
+		{ key = "4", mods = "ALT", action = act.ActivateTab(3) },
+		{ key = "5", mods = "ALT", action = act.ActivateTab(4) },
+		{ key = "6", mods = "ALT", action = act.ActivateTab(5) },
+		{ key = "7", mods = "ALT", action = act.ActivateTab(6) },
+		{ key = "8", mods = "ALT", action = act.ActivateTab(7) },
+		{ key = "9", mods = "ALT", action = act.ActivateTab(-1) },
 
-		-- コマンドパレット
-		{ key = "p", mods = "SHIFT|CTRL", action = act.ActivateCommandPalette },
 		-- 設定再読み込み
-		{ key = "r", mods = "SHIFT|CTRL", action = act.ReloadConfiguration },
+		{ key = "R", mods = "SHIFT|CTRL", action = act.ReloadConfiguration },
 		-- 設定ファイルを開く
 		{
 			key = ">",
 			mods = "LEADER|SHIFT",
 			action = act.SpawnCommandInNewTab({
-				args = { "/opt/homebrew/bin/nvim", wezterm.home_dir .. "/.config/wezterm/" },
+				args = { "nvim", wezterm.home_dir .. "/.config/wezterm/" },
 			}),
 		},
 		{
 			key = "<",
 			mods = "LEADER|SHIFT",
 			action = act.SpawnCommandInNewTab({
-				args = { "/opt/homebrew/bin/nvim", wezterm.home_dir .. "/.config/nvim/" },
+				args = { "nvim", wezterm.home_dir .. "/.config/nvim/" },
 			}),
 		},
 

@@ -2,12 +2,15 @@ local wezterm = require("wezterm")
 local config = wezterm.config_builder()
 
 config.automatically_reload_config = true
-config.font = wezterm.font_with_fallback({
-	"JetBrainsMono Nerd Font",
-	"Apple Color Emoji",
-})
+local is_mac = wezterm.target_triple:find("darwin") ~= nil
+config.font = wezterm.font_with_fallback(
+  is_mac
+    and { "JetBrainsMono Nerd Font", "Apple Color Emoji" }
+    or  { "JetBrains Mono", "Noto Sans CJK JP" }
+)
 config.font_size = 12.0
 config.use_ime = true
+config.enable_kitty_graphics = true
 config.window_background_opacity = 0.7
 config.macos_window_background_blur = 25
 

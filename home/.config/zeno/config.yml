@@ -1,0 +1,4 @@
+snippets:
+  - name: clear
+    keyword: clear
+    snippet: paclear -s 2

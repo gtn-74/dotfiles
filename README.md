@@ -131,6 +131,53 @@ git clone https://github.com/end-4/dots-hyprland.git ~/dots-hyprland
 cd ~/dots-hyprland && ./setup
 ```
 
+> home-manager switch でリンクした `~/.config/hypr/custom/` は dots-hyprland setup 後も上書きされない。
+
+### 7. サイドバーカスタマイズを適用
+
+dots-hyprland のサイドバーにショートカットタブを追加するパッチを適用する：
+
+```bash
+SIDEBAR_DIR=~/.config/quickshell/ii/modules/ii/sidebarLeft
+cp ~/dotfiles/arch/quickshell-patches/Shortcuts.qml "$SIDEBAR_DIR/"
+cp ~/dotfiles/arch/quickshell-patches/SidebarLeftContent.qml "$SIDEBAR_DIR/"
+```
+
+**追加される機能：**
+- `Super + A` で開くサイドバーに **Shortcuts タブ**が追加される（一番左）
+- タブ切り替えは `Ctrl + PageDown / PageUp` でキーボードから操作可能
+
+---
+
+## Mac 新規セットアップ
+
+### 1. Homebrew インストール
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
+### 2. dotfiles クローン
+
+```bash
+git clone https://github.com/gtn-74/dotfiles.git ~/dotfiles
+```
+
+### 3. GNU Stow でリンク
+
+```bash
+brew install stow
+cd ~/dotfiles
+stow home
+```
+
+### 4. Brewfile から一括インストール
+
+```bash
+brew bundle --file ~/.config/Brewfile
+```
+
+> VSCode は Settings Sync で同期。
 ---
 
 ## 日常的な使い方

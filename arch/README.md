@@ -109,3 +109,29 @@
 | `Delete` | ゴミ箱に移動 |
 | `Shift + Delete` | 完全削除 |
 | `Enter` | 開く |
+
+---
+
+## Nix パッケージのバージョン管理
+
+`home.nix` の `let` ブロックには nixpkgs 未収録のパッケージを自前ビルドして定義している。
+バージョンを上げる際は **`version` と `hash` の2箇所**を更新すること。
+
+### hash とは
+
+`hash` はダウンロードする tarball の SHA-256 チェックサム（SRI 形式: `sha256-<base64>`）。
+Nix がビルド時にファイルの整合性を検証するために使う。秘密情報ではなく public リポジトリに置いて問題ない。
+
+### hash の更新手順
+
+```bash
+# 1. 新バージョンの tarball の base32 ハッシュを取得
+nix-prefetch-url --unpack \
+  https://files.pythonhosted.org/packages/source/c/claude-conversation-extractor/claude_conversation_extractor-<新バージョン>.tar.gz
+
+# 2. SRI 形式に変換（上記コマンドの出力を貼り付ける）
+nix hash to-sri --type sha256 <base32の出力>
+```
+
+または `hash = ""` のまま `home-manager switch` を実行すると、
+エラーメッセージに正しい hash が表示されるのでそれをコピーする方法でも可。
